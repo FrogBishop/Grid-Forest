@@ -42,5 +42,3 @@ Open [main.tex](main.tex) in TeXstudio and compile with pdfLaTeX twice to resolv
 pdflatex -halt-on-error main.tex
 pdflatex -halt-on-error main.tex
 ```
-
-The author field is the empty `\author{}` declaration near the start of the source. Enter the author's name there and rebuild the PDF.
