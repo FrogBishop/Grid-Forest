@@ -1,0 +1,326 @@
+% !TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+% Use pdfTeX's native URI links on a basic MiKTeX installation.
+\ifdefined\pdfstartlink
+  \newcommand{\sourcelink}[2]{\leavevmode
+    \pdfstartlink attr{/Border [0 0 0]} user{%
+      /Subtype /Link /A << /S /URI /URI (\pdfescapestring{\detokenize{#1}}) >>}%
+    #2\pdfendlink}
+  \pdfinfo{/Title (Maximum induced forests in finite grid boxes)}
+\else
+  \usepackage[hidelinks,pdfusetitle]{hyperref}
+  \let\sourcelink\href
+\fi
+
+\setlength{\textwidth}{156mm}
+\setlength{\oddsidemargin}{1.6mm}
+\setlength{\evensidemargin}{1.6mm}
+\setlength{\topmargin}{-10mm}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{15pt}
+\setlength{\textheight}{242mm}
+\setlength{\footskip}{11mm}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\widowpenalty=9000
+\clubpenalty=9000
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newenvironment{proof}{\par\smallskip\noindent\textit{Proof.}\enspace}
+  {\unskip\nobreak\hfill\(\square\)\par\smallskip}
+\newcommand{\gridprod}{\mathbin{\square}}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+
+\title{Maximum induced forests in finite grid boxes}
+\author{FrogBishop}
+\date{}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+  {\LARGE\bfseries\@title\par}%
+  \ifx\@author\@empty\else\vspace{.6em}{\large\@author\par}\fi
+  \end{center}\vspace{.3em}}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How many lattice points can a finite box retain if all unit edges between retained points must form a forest?
+We give exact formulas for boxes with cross-sections \(3\times3\) and \(3\times4\).
+Adding ten layers to the first box increases the optimum by \(58\). For the second, the optimum at length \(k\) is \(\lfloor(23k+4)/3\rfloor\).
+A finite computation proves both statements by comparing complete vectors of boundary states.
+We also give an elementary construction attaining \(20t\) vertices in a \(4\times4\times2t\) box.
+For arbitrary boxes, charging deletions to their six faces gives the cube bound
+\(\tfrac35s^3+\tfrac15s^2+O(s)\).
+The same computation gives exact planar strip values, including all exceptional lengths at widths eight and ten.
+\end{abstract}
+
+\section{Finite boxes and boundary effects}\label{sec:intro}
+
+Let \(P_n\) be the path on \(n\) vertices. Write \(F_2(m,n)\) and \(F_3(a,b,c)\) for the maximum orders of induced forests in \(P_m\gridprod P_n\) and \(P_a\gridprod P_b\gridprod P_c\), respectively. Throughout, side lengths count vertices, coordinates start at zero, and edges join points at Manhattan distance one. A forest may have several components. Let \(\tau_i\) denote the minimum number of vertices whose deletion leaves a forest in the corresponding box. For a box of volume \(V\), taking complements gives \(F_i+\tau_i=V\).
+
+When all three side lengths grow, the maximum forest occupies a fraction tending to \(3/5\) of the vertices. The construction of Caragiannis, Kaklamanis and Kanellopoulos gives \(F_3(a,b,c)\ge\lceil3abc/5\rceil\) even before taking a limit \cite{ckk}. Fixing two side lengths changes the answer. We obtain limiting fractions of \(29/45\) for a \(3\times3\) cross-section and \(23/36\) for a \(3\times4\) cross-section. Both follow from exact finite-length formulas in Section~\ref{sec:strips}.
+
+Several related finite problems have already been settled. Luccio gave a lower bound for the rectangular decycling number \cite{luccio}. Constructions of Madelaine and Stewart, and later Lien, Fu and Shih, attain it for many rectangles and place the answer within one vertex of it whenever both sides are at least six \cite{ms,lfs}. Alkauskas gives an exact formula for square boards \cite{alkauskas}. In three dimensions, Hartnell and Whitehead determined the decycling number for all \(2\times a\times b\) boxes with \(a,b\ge2\) \cite{hw}. We use the planar lower bound twice, first on the faces of a three-dimensional box and later to certify a family of enlarged rectangles.
+
+\section{An upper bound from the six faces}\label{sec:faces}
+
+For \(a,b,c\ge2\), set \(V=abc\) and \(S=ab+bc+ca\). There are \(3V-S\) edges in the full box. The following estimate retains the contribution of vertices whose degree falls below six.
+
+\begin{theorem}\label{thm:faces}
+For every \(a,b,c\ge2\),
+\[
+ F_3(a,b,c)\ \le\
+ \floor{\frac{3V+S-1-2\bigl(\tau_2(a,b)+\tau_2(b,c)+\tau_2(c,a)\bigr)}5}.
+\]
+\end{theorem}
+
+\begin{proof}
+Choose a minimum deletion set \(D\). Write \(d=|D|\), \(e(D)=|E(G[D])|\), and let \(q\ge1\) be the number of components of the remaining forest. Its \(V-d\) vertices induce exactly \(V-d-q\) edges. Counting the removed edges at their endpoints gives
+\[
+ (3V-S)-(V-d-q)=\sum_{v\in D}\deg_G(v)-e(D).
+\]
+Equivalently,
+\begin{equation}\label{eq:charge}
+ 5d=2V-S+q+e(D)+\sum_{v\in D}(6-\deg_G(v)).
+\end{equation}
+At each vertex, \(6-\deg_G(v)\) counts the box faces that contain it, with one contribution per coordinate at an endpoint. Thus the last sum is precisely \(\sum_H |D\cap H|\) over the six faces \(H\). The retained part of each face is an induced subgraph of a forest. Its deleted part therefore has size at least the decycling number of that face. Substituting these six lower bounds in \eqref{eq:charge} and using \(F_3=V-d\) gives the inequality.
+\end{proof}
+
+For an explicit bound in the side lengths, write
+\begin{equation}\label{eq:planarlb}
+ L(m,n)=\ceil{\frac{(m-1)(n-1)+1}{3}}\ \le\ \tau_2(m,n)
+ \qquad(m,n\ge2).
+\end{equation}
+This is Luccio's bound \cite{luccio}. To see the extra unit in the numerator, apply the same edge count to a rectangle with deletion set \(D\). It gives
+\[
+ 3|D|=(m-1)(n-1)-1+q+e(D)+\sum_{v\in D}(4-\deg_G(v)).
+\]
+For a minimum deletion set, \(q\ge1\). The perimeter cycle requires a deletion on the boundary, so the degree-deficit sum is at least one.
+
+\begin{corollary}\label{cor:cube}
+For \(a,b,c\ge2\),
+\[
+ F_3(a,b,c)\le\floor{\frac{9V+S+4(a+b+c)-15}{15}}.
+\]
+In particular, \(F_3(s,s,s)\le\lfloor(3s^3+s^2+4s-5)/5\rfloor\) for \(s\ge2\).
+\end{corollary}
+
+\begin{proof}
+Insert \eqref{eq:planarlb} into Theorem~\ref{thm:faces} and drop the ceilings inside the numerator. The three products \((a-1)(b-1)\), \((b-1)(c-1)\), and \((c-1)(a-1)\) sum to \(S-2(a+b+c)+3\).
+\end{proof}
+
+The maximum-degree estimate of \cite{ckk} alone gives \(F_3\le\lfloor(3V+S-1)/5\rfloor\). For cubes, the six-face estimate reduces the coefficient of \(s^2\) in this upper bound from \(3/5\) to \(1/5\). Caragiannis et al.\ already observed that lower-order improvements are possible \cite[conference version, after Corollary 1]{ckk}. Keeping the individual ceilings in Theorem~\ref{thm:faces} can strengthen Corollary~\ref{cor:cube} by a further unit. For example, \(L(16,16)=76\) gives
+\[
+ 2458\ \le\ F_3(16,16,16)\ \le\ 2519,
+\]
+where the lower endpoint is the construction of \cite{ckk}. The degree estimate gives \(2611\) as its upper endpoint.
+
+\section{Exact values on fixed cross-sections}\label{sec:strips}
+
+\begin{theorem}\label{thm:strips}
+Let \(k\ge1\). The three-dimensional strip values satisfy
+\begin{align}
+ F_3(3,4,k)&=\floor{\frac{23k+4}{3}}, \label{eq:34}\\
+ F_3(3,3,k+10)&=F_3(3,3,k)+58. \label{eq:33}
+\end{align}
+In order of increasing \(k\), the first ten values of \(F_3(3,3,k)\) are
+\[
+ 7,\ 12,\ 18,\ 24,\ 30,\ 35,\ 41,\ 47,\ 53,\ 59 .
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:planarstrips}
+For planar strips,
+\begin{align}
+ F_2(8,k)&=\floor{\frac{17k+4}{3}}+\mathbf{1}_{\{1,5\}}(k),\label{eq:8}\\
+ F_2(10,k)&=7k+2\qquad(k\ge3),\label{eq:10}
+\end{align}
+with \(F_2(10,1)=10\) and \(F_2(10,2)=15\).
+\end{theorem}
+
+Here \(\mathbf{1}_A(k)\) is one when \(k\in A\) and zero otherwise. For \(k\ge6\), \eqref{eq:8} says that \(\tau_2(8,k)=L(8,k)\) if \(k\equiv1\pmod3\) and \(L(8,k)+1\) otherwise. The classes \(k\equiv1\pmod3\) and \(k\equiv0\pmod3\) are covered, respectively, by the constructions of \cite[Section 3]{ms} and the sharp cases of \cite[Theorem 2.6]{lfs}. The width-ten formula recovers the rectangular constructions in \cite[Section 3, cases (i) and (ii)]{ms} for long strips. We include the single calculation covering these widths and their short exceptions because the width-ten result will also furnish the base case in Section~\ref{sec:construct}.
+
+\subsection{The boundary state}
+
+Write \(w\times h\) for the cross-section, using \(h=1\) for a planar strip. Process successive layers in the length direction. Within each layer process positions \(i=x+wy\) in increasing order. The boundary holds the most recently processed site at each of the \(wh\) positions. During a layer it contains sites from both the old and the new layer. Initially every position is empty.
+
+A boundary state specifies which of its sites were retained and the partition of those sites into connected components of the entire processed forest. A zero marks an empty position. Equal positive labels mark sites in the same component. Give the positive labels consecutive names in order of first occurrence, so that each such partition has one representation. A component that loses its last boundary site can be forgotten since no future site has a neighbor in it.
+
+At position \(i\), the already processed neighbors of the new site are the following boundary sites, with the indicated conditions.
+\[
+ \begin{array}{c|c}
+ \text{position} & \text{condition}\\ \hline
+ i & \text{the old layer has a site there}\\
+ i-1 & x>0\\
+ i-w & y>0
+ \end{array}
+\]
+Discard empty entries from this neighbor list. Skipping the new vertex clears slot \(i\). Retaining it is legal exactly when the remaining labels are pairwise distinct. Indeed, two neighbors in a single old tree complete a cycle through the new vertex. Neighbors in distinct old trees are joined into a tree by a new vertex and its incident edges. A retained site with no retained neighbor starts a new component. Merge the labels of all joined components, replace slot \(i\) by the label of the new site, then canonically relabel. The old site in slot \(i\) participates in the neighbor test \emph{before} the slot is replaced.
+
+For each state, store the greatest number of retained vertices among its realizations. Starting from score zero at the empty boundary, take the maximum over all legal transitions into the same state, adding one for each retained vertex. Induction over the scan proves that these stored scores are exact. All edges to earlier vertices are imposed at their later endpoint, and the partition contains precisely the connectivity information needed to decide whether those edges form a cycle. Recording an optimizing choice at each step also recovers a forest attaining the score.
+
+\subsection{Finite verification of the infinite formulas}
+
+Let \(D_j\) be the vector of exact boundary scores after \(j\) complete layers, with value \(-\infty\) at unreachable states. Let \(\mathcal T\) denote the transition through one whole layer. The use of the same transition at every height yields the following induction principle.
+
+\begin{lemma}\label{lem:period}
+If \(D_{r+p}=D_r+g\) entrywise, then \(D_{j+p}=D_j+g\) for all \(j\ge r\).
+\end{lemma}
+
+\begin{proof}
+Each transition takes a maximum of previous scores plus fixed integers. Hence \(\mathcal T(D+g)=\mathcal T(D)+g\), with \(-\infty+g=-\infty\). Apply \(\mathcal T^{\,j-r}\) to the assumed identity.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Full-vector identities. Each row verifies \(D_{r+p}=D_r+g\) on the indicated set of reachable states. All other entries are \(-\infty\) in both vectors.}
+\label{tab:cert}
+\medskip
+\begin{tabular}{lrrrr}
+\toprule
+Cross-section & \(r\) & \(p\) & \(g\) & Reachable states at \(r\)\\
+\midrule
+\(8\times1\)  & 13 & 3  & 17 & 835\\
+\(10\times1\) & 13 & 2  & 14 & 5,798\\
+\(3\times3\)  &  4 & 10 & 58 & 1,038\\
+\(3\times4\)  & 10 & 3  & 23 & 13,862\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% The following proof includes a finite computation reproduced by verify.py.
+\noindent\textit{Proof of Theorems~\ref{thm:strips} and~\ref{thm:planarstrips}.}
+For each row of Table~\ref{tab:cert}, enumerate the states from layer zero through layer \(r+p\) by the two choices described above. The endpoint vectors have identical sets of keys. Subtracting the score at \(r\) from that at \(r+p\) gives \(g\) at every key. The companion program \texttt{verify.py} performs these comparisons with integers and checks the maximum separately at each layer through \(r+p\). The file \texttt{certificates.json} lists those maxima and a fingerprint of each earlier vector. The equality test itself compares all entries.
+
+Lemma~\ref{lem:period} propagates each equality from \(r\) onwards. The right sides of \eqref{eq:34}, \eqref{eq:8}, and \eqref{eq:10} increase by the corresponding \(g\) over \(p\) layers throughout their respective tails. For \eqref{eq:33}, the three identities with starting lengths \(1,2,3\) follow from the initial values at lengths \(11,12,13\), namely \(65,70,76\). The finite checks and the lemma now cover all positive lengths.\hfill\(\square\)
+
+\section{Two explicit constructions}\label{sec:construct}
+
+\subsection{A packing in a four-by-four cross-section}
+
+\begin{proposition}\label{prop:44}
+For every \(t\ge1\), \(F_3(4,4,2t)=20t\).
+\end{proposition}
+
+\begin{proof}
+The four points
+\[
+ C=\{(0,1),(1,3),(2,0),(3,2)\}
+\]
+in the \(4\times4\) cross-section have pairwise Manhattan distance at least three. As shown in Figure~\ref{fig:columns}, keep every vertex of the four vertical columns over \(C\). In the other twelve columns keep exactly the vertices with even \(x+y+z\). These additional vertices form an independent set, and each has at most one neighbor among the four columns. They therefore attach as leaves or remain isolated. This specialization of the distance-three packing construction of \cite{ckk} retains \(4(2t)+12t=20t\) vertices.
+
+Partition the box into \(4t\) disjoint \(2\times2\times2\) cubes. A unit cube has eight vertices and twelve edges. If two vertices are removed, at least six edges survive on six vertices, so the survivors contain a cycle. By heredity of acyclicity, any induced forest retains at most five vertices per cube. Summing gives the matching upper bound.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.74\linewidth]{four-columns.pdf}
+\caption{Successive layers of the \(4\times4\times2t\) construction. Filled sites are retained. A ring marks a site retained in every layer. Horizontal and vertical coordinates increase to the right and upwards, respectively.}
+\label{fig:columns}
+\end{figure}
+
+For \(t=2\) the construction gives \(F_3(4,4,4)=40\). The limiting density along the even-length family is \(5/8\), already attained in each member.
+
+\subsection{Rectangles obtained by enlargement}
+
+We apply the planar enlargement recorded in \cite[Theorem 3.6]{bb}. Given an \(m\times n\) rectangle, double both coordinates of each old vertex and place it in a \((2m-1)\times(2n-1)\) rectangle. Delete every vertex with both coordinates odd. Each old edge now forms a path of length two, and the remaining graph is a subdivision of the old grid. Also delete the images of an optimal old deletion set. The resulting graph is a subdivision of the old forest together with pendant or isolated subdivision vertices. Thus
+\begin{equation}\label{eq:lift}
+ \tau_2(2m-1,2n-1)\le (m-1)(n-1)+\tau_2(m,n).
+\end{equation}
+If \(\tau_2(m,n)=L(m,n)\), the larger rectangle attains its lower bound as well. Indeed, for \(C=(m-1)(n-1)\) one has \(\lceil(4C+1)/3\rceil=C+\lceil(C+1)/3\rceil\).
+
+\begin{corollary}\label{cor:lift}
+For \(k\ge3\) and \(t\ge0\), let \(m_t=9\cdot2^t+1\) and \(n_t=(k-1)2^t+1\). Then
+\[
+ \tau_2(m_t,n_t)=3(k-1)4^t+1,\qquad
+ F_2(m_t,n_t)=m_t n_t-3(k-1)4^t-1 .
+\]
+\end{corollary}
+
+\begin{proof}
+At \(t=0\), \eqref{eq:10} gives \(\tau_2(10,k)=3k-2=L(10,k)\). Iterate \eqref{eq:lift} \(t\) times. Since \((m_t-1)(n_t-1)=9(k-1)4^t\), evaluating \eqref{eq:planarlb} gives the displayed result.
+\end{proof}
+
+\section{A remaining boundary question}\label{sec:end}
+
+For a cube let \(b_s=(F_3(s,s,s)-3s^3/5)/s^2\). The bulk construction of \cite{ckk} and Corollary~\ref{cor:cube} give
+\[
+ 0\ \le\ \liminf_{s\to\infty} b_s\ \le\ \limsup_{s\to\infty} b_s\ \le\ \tfrac15 .
+\]
+Does \(b_s\) converge? The six-face estimate charges each face independently. A sharper estimate could exploit the fact that the two restrictions of a deletion set to a shared box edge must agree. A construction with positive surface-order gain would instead improve the lower endpoint.
+
+\clearpage
+\appendix
+\section{Initial scores and an optimal witness}\label{app:data}
+
+Table~\ref{tab:initial} gives the finite maxima used in the strip proofs. Each column ends at the corresponding layer \(r+p\) in Table~\ref{tab:cert}. The entries in a column can be recomputed by the boundary transition in Section~\ref{sec:strips}.
+
+\begin{table}[h!]
+\centering
+\caption{Maximum scores by length and cross-section. A dash is beyond the finite check for that column.}\label{tab:initial}
+\medskip
+\begin{tabular}{r@{\hspace{1em}}rrrr@{\hspace{1.9em}}r@{\hspace{1em}}rrrr}
+\toprule
+\(k\)&\(8\)&\(10\)&\(3\times3\)&\(3\times4\)&\(k\)&\(8\)&\(10\)&\(3\times3\)&\(3\times4\)\\
+\midrule
+ 1 & 8 & 10 & 7 & 9 & 9 & 52 & 65 & 53 & 70\\
+ 2 & 12 & 15 & 12 & 16 & 10 & 58 & 72 & 59 & 78\\
+ 3 & 18 & 23 & 18 & 24 & 11 & 63 & 79 & 65 & 85\\
+ 4 & 24 & 30 & 24 & 32 & 12 & 69 & 86 & 70 & 93\\
+ 5 & 30 & 37 & 30 & 39 & 13 & 75 & 93 & 76 & 101\\
+ 6 & 35 & 44 & 35 & 47 & 14 & 80 & 100 & 82 & --\\
+ 7 & 41 & 51 & 41 & 55 & 15 & 86 & 107 & -- & --\\
+ 8 & 46 & 58 & 47 & 62 & 16 & 92 & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a concrete witness, the rows below give one optimal \(3\times4\times4\) forest. An entry lists the selection bits at \(x=0,1,2\), from left to right. The layers retain \(9,7,7,9\) sites in order, giving the value \(32\) in \eqref{eq:34}.
+
+\begin{center}
+\begin{tabular}{rcccc}
+\toprule
+ & \(z=0\)& \(z=1\)& \(z=2\)& \(z=3\)\\
+\midrule
+\(y=0\) & \texttt{111}&\texttt{101}&\texttt{110}&\texttt{101}\\
+\(y=1\) & \texttt{101}&\texttt{010}&\texttt{101}&\texttt{011}\\
+\(y=2\) & \texttt{011}&\texttt{101}&\texttt{010}&\texttt{101}\\
+\(y=3\) & \texttt{101}&\texttt{110}&\texttt{101}&\texttt{111}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}\small
+\bibitem{alkauskas}
+G. Alkauskas, \sourcelink{https://arxiv.org/abs/2610.20034}{Maximal subsets of \(n\times n\) board without cycles}, arXiv:2610.20034 (2026).
+
+\bibitem{bb}
+S. Bau and L. W. Beineke, \sourcelink{https://ajc.maths.uq.edu.au/pdf/25/ajc-v25-p285.pdf}{The decycling number of graphs}, \emph{Australasian Journal of Combinatorics} \textbf{25} (2002), 285--298.
+
+\bibitem{ckk}
+I. Caragiannis, C. Kaklamanis, and P. Kanellopoulos, \sourcelink{https://doi.org/10.1016/S0020-0190(02)00266-1}{New bounds on the size of the minimum feedback vertex set in meshes and butterflies}, \emph{Information Processing Letters} \textbf{83} (2002), 275--280. \sourcelink{https://cs.au.dk/~iannis/publ/C15-sirocco01.pdf}{Conference version}, SIROCCO 2001.
+
+\bibitem{hw}
+B. L. Hartnell and C. A. Whitehead, \sourcelink{https://combinatorialpress.com/jcmcc-articles/volume-080/decycling-the-cartesian-product-of-a-bipartite-graph-with-k_2/}{Decycling the Cartesian product of a bipartite graph with \(K_2\)}, \emph{Journal of Combinatorial Mathematics and Combinatorial Computing} \textbf{80} (2012), 113--125.
+
+\bibitem{lfs}
+M.-Y. Lien, H.-L. Fu, and C.-H. Shih, \sourcelink{https://doi.org/10.1142/S1793830914500335}{The decycling number of \(P_m\gridprod P_n\)}, \emph{Discrete Mathematics, Algorithms and Applications} \textbf{6} (2014), article 1450033.
+
+\bibitem{luccio}
+F. L. Luccio, \sourcelink{https://doi.org/10.1016/S0020-0190(98)00039-8}{Almost exact minimum feedback vertex set in meshes and butterflies}, \emph{Information Processing Letters} \textbf{66} (1998), 59--64.
+
+\bibitem{ms}
+F. R. Madelaine and I. A. Stewart, \sourcelink{https://doi.org/10.1016/j.disc.2007.08.007}{Improved upper and lower bounds on the feedback vertex numbers of grids and butterflies}, \emph{Discrete Mathematics} \textbf{308} (2008), 4144--4164.
+\end{thebibliography}
+\end{document}

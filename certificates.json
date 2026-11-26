@@ -1,0 +1,38 @@
+[
+  {
+    "cross_section": [8, 1],
+    "start": 13,
+    "period": 3,
+    "gain": 17,
+    "states": 835,
+    "maxima": [8, 12, 18, 24, 30, 35, 41, 46, 52, 58, 63, 69, 75, 80, 86, 92],
+    "start_vector_sha256": "d2da499f615d35609fdbf525a8d8a150fe48659af832e387ca4079781cf4210d"
+  },
+  {
+    "cross_section": [10, 1],
+    "start": 13,
+    "period": 2,
+    "gain": 14,
+    "states": 5798,
+    "maxima": [10, 15, 23, 30, 37, 44, 51, 58, 65, 72, 79, 86, 93, 100, 107],
+    "start_vector_sha256": "e24f5f6ee7895bfffd7f3e06dbb46e56f3f2afba047dbad215510c20f41ae726"
+  },
+  {
+    "cross_section": [3, 3],
+    "start": 4,
+    "period": 10,
+    "gain": 58,
+    "states": 1038,
+    "maxima": [7, 12, 18, 24, 30, 35, 41, 47, 53, 59, 65, 70, 76, 82],
+    "start_vector_sha256": "ce6ab19e1289ef6d49c77bdf593d18cdeef0bb0aba1033d022416c4c72ba7f65"
+  },
+  {
+    "cross_section": [3, 4],
+    "start": 10,
+    "period": 3,
+    "gain": 23,
+    "states": 13862,
+    "maxima": [9, 16, 24, 32, 39, 47, 55, 62, 70, 78, 85, 93, 101],
+    "start_vector_sha256": "3181c06d169f88873c2ea130a2d36088b743300e96b5d6b4402be8f561673bed"
+  }
+]
